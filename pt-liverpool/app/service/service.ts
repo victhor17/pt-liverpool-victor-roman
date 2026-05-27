@@ -1,0 +1,5 @@
+import axios from "axios";
+
+export const getProductList = async (pagination: string) => {
+  return (await axios.get('https://fakestoreapi.com/products')).data
+}
