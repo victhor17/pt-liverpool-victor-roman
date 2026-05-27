@@ -9,11 +9,7 @@ import {
 import { Children } from "react";
 
 const queryClient = new QueryClient();
-const ClientP = ({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) => {
+const ClientP = ({ children }: { children: React.ReactNode }) => {
   return (
     <>
       <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>

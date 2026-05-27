@@ -8,6 +8,7 @@ export type tProduct = {
     rate: string,
     count: number
   }
+  description?: string
 }
 
 export type tgridProps = {

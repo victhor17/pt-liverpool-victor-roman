@@ -2,28 +2,30 @@
 import Box from "@mui/material/Box";
 import Grid from "@mui/material/Grid";
 import CardProduct from "@/app/components/CardProduct";
-import { tProduct, tgridProps } from "@/app/utils/types";
+import { tProduct } from "@/app/utils/types";
 import Skeleton from "@mui/material/Skeleton";
 
-import {
-  useQuery,
-  useMutation,
-  useQueryClient,
-  QueryClient,
-  QueryClientProvider,
-} from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { getProductList } from "../service/service";
-
-import { useGetData } from "@/app/hooks/getProducts";
-import { useState } from "react";
+import BasicSelect from "@/app/components/BasicSelect";
+import { useEffect, useState } from "react";
+import { orderBySelector } from "@/app/utils/utils";
 
 const GridList = ({}) => {
-  //const productsList =
-
+  const [orderValue, setOrderValue] = useState<string>("");
+  const [productList, setProductList] = useState<any[]>([]);
   const { data, status } = useQuery({
     queryKey: ["todos"],
     queryFn: async () => await getProductList("n"),
   });
+
+  useEffect(() => {
+    setProductList(orderBySelector(orderValue, data));
+  }, [orderValue]);
+
+  useEffect(() => {
+    if (status === "success") setProductList(data);
+  }, [status]);
 
   if (status === "pending") {
     return (
@@ -43,24 +45,25 @@ const GridList = ({}) => {
     );
   }
 
-  if (status === "success") console.log(data);
-
   return (
     <>
       <Box>
-        <Grid container spacing={2}>
-          {data?.map((product: tProduct, index) => {
-            const { image, title, category, price, rating, id } = product;
+        <Box className="h-40">
+          <BasicSelect value={orderValue} setvalue={setOrderValue} />
+        </Box>
+        <Grid
+          container
+          spacing={2}
+          sx={{
+            justifyContent: "center",
+            alignItems: "center",
+          }}
+        >
+          {productList?.map((product: tProduct, index: number) => {
+            const { id, title } = product;
             return (
-              <Grid key={id + index} size={8}>
-                <CardProduct
-                  id={id}
-                  image={image}
-                  title={title}
-                  category={category}
-                  price={price}
-                  rating={rating}
-                />
+              <Grid key={id + index + title} size="auto">
+                <CardProduct product={product} isDetailPage={false} />
               </Grid>
             );
           })}
